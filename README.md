@@ -91,22 +91,7 @@ Being upfront about these because understanding *why* something doesn't work in 
 - Queue-mode n8n scaling for high alert volume
 - Swap SMTP for Resend/Telegram so the full approval loop works in the Railway deployment too, not just locally
 
-## Recruiter-defense cheat sheet
 
-**"Walk me through the architecture."**
-n8n orchestrates an AI agent that reasons about security threats. The agent calls a FastAPI microservice I built for enrichment (VirusTotal + AbuseIPDB, combined via my own weighted risk score) and for taking actions. Everything's logged to Postgres across four tables forming an audit trail. High-risk actions require human approval before executing — enforced structurally via n8n's wait-for-approval mechanism, not just a suggestion in a prompt.
-
-**"What's actually yours vs. off-the-shelf?"**
-See the section above — the scoring algorithm, escalation policy, schema design, and safety branches (like the parse-error handling that prevents a malformed LLM response from silently defaulting to "benign") are the real engineering content.
-
-**"Why not just call VirusTotal directly from n8n?"**
-The value-add — scoring logic, action-simulation layer, audit logging — needed to live somewhere I fully control, not inside a no-code tool's node configuration. It's also portable: I could swap n8n for a different orchestrator without rewriting the scoring engine.
-
-**"Is this production-ready?"**
-The interfaces are production-shaped. What's missing for real production: real firewall/EDR credentials, a secrets manager instead of `.env`, an email provider that works over HTTPS instead of SMTP, and likely queue-mode n8n scaling for volume.
-
-**"What would you improve next?"**
-See "What I'd improve next" above.
 
 ## Repo structure
 
